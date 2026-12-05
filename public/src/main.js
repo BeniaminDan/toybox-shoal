@@ -1,6 +1,9 @@
 import { createScenery, drawFish, drawRipples, drawScenery, drawWater, keepFreshRipples } from "./draw.js";
 import { createShoal, scare, swim } from "./flock.js";
 
+// Inside another page the link back home is already around it.
+if (window.top !== window.self) document.documentElement.classList.add("framed");
+
 const SIZES = [30, 80, 180];
 const SCARE_RADIUS = 170;
 
