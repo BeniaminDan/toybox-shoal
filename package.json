@@ -1,0 +1,10 @@
+{
+  "name": "shoal",
+  "private": true,
+  "description": "A shoal of little fish that follows you around.",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve public",
+    "test": "node --test"
+  }
+}
