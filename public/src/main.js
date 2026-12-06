@@ -1,16 +1,12 @@
+import { createToybar } from "../vendor/toybar/index.js";
 import { createScenery, drawFish, drawRipples, drawScenery, drawWater, keepFreshRipples } from "./draw.js";
 import { createShoal, scare, swim } from "./flock.js";
-
-// Inside another page the link back home is already around it.
-if (window.top !== window.self) document.documentElement.classList.add("framed");
 
 const SIZES = [30, 80, 180];
 const SCARE_RADIUS = 170;
 
 const canvas = document.getElementById("sea");
 const ctx = canvas.getContext("2d");
-const hint = document.getElementById("hint");
-const sizes = document.getElementById("sizes");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let width = 0;
@@ -21,7 +17,6 @@ let scenery = { weeds: [], bubbles: [] };
 let ripples = [];
 let time = 0;
 let leader = null;
-let touched = false;
 
 function fit() {
     const scale = Math.min(devicePixelRatio || 1, 2);
@@ -41,15 +36,6 @@ function setCount(next) {
     count = next;
     if (shoal.length > count) shoal.length = count;
     else shoal.push(...createShoal(count - shoal.length, width, height));
-    for (const button of sizes.querySelectorAll("[data-count]")) {
-        button.setAttribute("aria-pressed", String(Number(button.dataset.count) === count));
-    }
-}
-
-function firstTouch() {
-    if (touched) return;
-    touched = true;
-    hint.classList.add("gone");
 }
 
 function point(event) {
@@ -62,15 +48,11 @@ canvas.addEventListener("pointerdown", (event) => {
     scare(shoal, here.x, here.y, SCARE_RADIUS);
     ripples.push({ ...here, born: time });
     if (event.pointerType !== "mouse") leader = here;
-    firstTouch();
 });
 
 // The fish follow the mouse, or a finger while it touches the screen.
 canvas.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "mouse" || event.buttons) {
-        leader = point(event);
-        if (event.pointerType === "mouse") firstTouch();
-    }
+    if (event.pointerType === "mouse" || event.buttons) leader = point(event);
 });
 
 for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
@@ -79,17 +61,19 @@ for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
     });
 }
 
-for (const n of SIZES) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.count = String(n);
-    button.textContent = `${n} fish`;
-    sizes.append(button);
-}
-sizes.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-count]");
-    if (button) setCount(Number(button.dataset.count));
+const bar = createToybar(document.body, {
+    name: "Shoal",
+    hint: "Move to lead them, tap to **scare them**",
+    help: ["Move your mouse, or drag a finger, and the fish follow.", "Tap to scare them away."],
+    url: "https://shoal.beniamindan.com/",
+    backdrop: canvas,
+    remember: true,
+    readAddress: true,
+    system: ["home", "help", "fullscreen", "share"],
+    items: [{ type: "choice", id: "fish", label: "Fish", value: SIZES[1], options: SIZES.map((n) => ({ value: n, label: `${n} fish` })) }],
 });
+
+bar.on("fish", setCount);
 
 // Where the shoal swims when nobody is leading it.
 function wander() {
@@ -117,5 +101,5 @@ function frame(now) {
 
 addEventListener("resize", fit);
 fit();
-setCount(count);
+setCount(bar.get("fish"));
 requestAnimationFrame(frame);
