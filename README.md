@@ -19,15 +19,18 @@ A shoal of little fish that follows you around.
 - **Tap** to scare them away.
 - **30, 80 or 180 fish**: pick how big the shoal is.
 
+On a keyboard: <kbd>1</kbd>–<kbd>3</kbd> pick how many fish.
+
 ## How it works
 
 Each fish only looks at the fish near it. It stays close to them, keeps a bit of space, and swims the way they swim. That's enough for a shoal to form.
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org). No build step, no dependencies.
+You need [Node.js](https://nodejs.org). No build step. The only dependency is the shared toolbar, [toybox-kit](https://github.com/BeniaminDan/toybox-kit).
 
 ```sh
+npm install # once, copies the toolbar into public/vendor/
 npm start   # serves public/ at http://localhost:3000
 npm test
 ```
